@@ -48,9 +48,9 @@ A hardened, rootless **MySQL 8.4 LTS Community Server** container image on **Deb
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64` |
 | Uncompressed size (per arch) | `amd64: 124.1 MB` |
-| Last verified build (UTC) | `2026-11-28` |
-| Published multi-arch digest | `dgcosenza/mysql@sha256:3a2e0fd0a843d58106991149180ae682a3e6c4bd965c6165fc68dc40204a8d9a` |
-| GHCR mirror | `ghcr.io/dgcosenza/mysql@sha256:3a2e0fd0a843d58106991149180ae682a3e6c4bd965c6165fc68dc40204a8d9a` |
+| Last verified build (UTC) | `2026-11-29` |
+| Published multi-arch digest | `dgcosenza/mysql@sha256:85edec9382cc0e8b895f92f8c8ed0a5eaafc0684fb7fa61d61a09f046a7be1b7` |
+| GHCR mirror | `ghcr.io/dgcosenza/mysql@sha256:85edec9382cc0e8b895f92f8c8ed0a5eaafc0684fb7fa61d61a09f046a7be1b7` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (14 upstream-unfixed) |
 
