@@ -23,7 +23,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/dgcosenza/mysql-docker?logo=github)](https://github.com/dgcosenza/mysql-docker/commits/main)
 [![Docker Pulls](https://img.shields.io/docker/pulls/dgcosenza/mysql?logo=docker&logoColor=white)](https://hub.docker.com/r/dgcosenza/mysql)
 [![Docker Image Size](https://img.shields.io/docker/image-size/dgcosenza/mysql/8.4?logo=docker&logoColor=white)](https://hub.docker.com/r/dgcosenza/mysql)
-[![Registries: Docker Hub + GHCR](https://img.shields.io/badge/registries-Docker%20Hub%20%2B%20GHCR-2496ED?logo=docker&logoColor=white)](https://github.com/dgcosenza/mysql-docker/pkgs/container/mysql)
+[![Registries: Docker Hub + GHCR + GitLab](https://img.shields.io/badge/registries-Docker%20Hub%20%2B%20GHCR%20%2B%20GitLab-2496ED?logo=docker&logoColor=white)](https://github.com/dgcosenza/mysql-docker/pkgs/container/mysql)
 [![Packaging License: MIT](https://img.shields.io/badge/packaging-MIT-blue?logo=opensourceinitiative&logoColor=white)](https://github.com/dgcosenza/mysql-docker/blob/main/LICENSE)
 [![Upstream License](https://img.shields.io/badge/upstream-GPL--2.0--only-green?logo=opensourceinitiative&logoColor=white)](https://github.com/mysql/mysql-server/blob/trunk/LICENSE)
 [![GitHub Issues](https://img.shields.io/github/issues/dgcosenza/mysql-docker?logo=github)](https://github.com/dgcosenza/mysql-docker/issues)
@@ -33,6 +33,7 @@ A hardened, rootless **MySQL 8.4 LTS Community Server** container image on **Deb
 
 - **Docker Hub:** [`dgcosenza/mysql`](https://hub.docker.com/r/dgcosenza/mysql)
 - **GitHub Container Registry (GHCR):** [`ghcr.io/dgcosenza/mysql`](https://github.com/dgcosenza/mysql-docker/pkgs/container/mysql) (identical signed digest)
+- **GitLab Container Registry:** [`registry.gitlab.com/dgcosenza/containers/mysql`](https://gitlab.com/dgcosenza/containers/container_registry) (identical signed digest)
 - **Source Repository:** [`dgcosenza/mysql-docker`](https://github.com/dgcosenza/mysql-docker)
 - **Upstream Application:** [MySQL Community Server](https://dev.mysql.com/) (`GPL-2.0-only`)
 
@@ -51,6 +52,7 @@ A hardened, rootless **MySQL 8.4 LTS Community Server** container image on **Deb
 | Last verified build (UTC) | `2026-11-30` |
 | Published multi-arch digest | `dgcosenza/mysql@sha256:8319875d3d77832654870c29f69336ae72a40b7c795be52c50d173ea36f2de36` |
 | GHCR mirror | `ghcr.io/dgcosenza/mysql@sha256:8319875d3d77832654870c29f69336ae72a40b7c795be52c50d173ea36f2de36` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/mysql@sha256:8319875d3d77832654870c29f69336ae72a40b7c795be52c50d173ea36f2de36` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (14 upstream-unfixed) |
 
