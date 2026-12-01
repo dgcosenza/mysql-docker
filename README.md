@@ -33,7 +33,7 @@ A hardened, rootless **MySQL 8.4 LTS Community Server** container image on **Deb
 
 - **Docker Hub:** [`dgcosenza/mysql`](https://hub.docker.com/r/dgcosenza/mysql)
 - **GitHub Container Registry (GHCR):** [`ghcr.io/dgcosenza/mysql`](https://github.com/dgcosenza/mysql-docker/pkgs/container/mysql) (identical signed digest)
-- **GitLab Container Registry:** [`registry.gitlab.com/dgcosenza/containers/mysql`](https://gitlab.com/dgcosenza/containers/container_registry) (identical signed digest)
+- **GitLab Container Registry:** [`registry.gitlab.com/dgcosenza/containers/mysql`](https://gitlab.com/dgcosenza/containers/container_registry/13089865) (identical signed digest)
 - **Source Repository:** [`dgcosenza/mysql-docker`](https://github.com/dgcosenza/mysql-docker)
 - **Upstream Application:** [MySQL Community Server](https://dev.mysql.com/) (`GPL-2.0-only`)
 
@@ -68,7 +68,7 @@ A hardened, rootless **MySQL 8.4 LTS Community Server** container image on **Deb
 
 ## Supported Tags & Tag Policy
 
-Identical OCI digests are published to **Docker Hub** (`dgcosenza/mysql`) and **GHCR** (`ghcr.io/dgcosenza/mysql`), accompanied by an automated signed [GitHub Release](https://github.com/dgcosenza/mysql-docker/releases):
+Identical OCI digests are published to **Docker Hub** (`dgcosenza/mysql`), **GHCR** (`ghcr.io/dgcosenza/mysql`), and **GitLab Container Registry** (`registry.gitlab.com/dgcosenza/containers/mysql`), accompanied by an automated signed [GitHub Release](https://github.com/dgcosenza/mysql-docker/releases):
 
 | Tag | Policy | Description |
 | --- | --- | --- |
@@ -83,6 +83,8 @@ Identical OCI digests are published to **Docker Hub** (`dgcosenza/mysql`) and **
 image: dgcosenza/mysql:8.4@sha256:<digest>
 # or via GitHub Container Registry (identical digest):
 image: ghcr.io/dgcosenza/mysql:8.4@sha256:<digest>
+# or via GitLab Container Registry (identical digest):
+image: registry.gitlab.com/dgcosenza/containers/mysql:8.4@sha256:<digest>
 ```
 
 ---
@@ -209,7 +211,7 @@ This image is data-directory compatible with upstream `mysql:8.4`:
 
 ## Supply-Chain Verification
 
-Every published digest on both Docker Hub and GHCR is keyless-signed with **Sigstore Cosign** (GitHub OIDC), attested with **SPDX** and **CycloneDX** SBOMs, and backed by **SLSA Build L3** provenance (`actions/attest-build-provenance`).
+Every published digest across Docker Hub, GHCR, and GitLab Container Registry is keyless-signed with **Sigstore Cosign** (GitHub OIDC), attested with **SPDX** and **CycloneDX** SBOMs, and backed by **SLSA Build L3** provenance (`actions/attest-build-provenance`).
 
 ### Verify image signature with Cosign
 
@@ -224,6 +226,12 @@ cosign verify \
   --certificate-identity-regexp="^https://github\.com/dgcosenza/mysql-docker/\.github/workflows/daily\.yml@refs/heads/main$" \
   --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
   dgcosenza/mysql:8.4
+
+# Or against GitLab Container Registry (identical digest):
+cosign verify \
+  --certificate-identity-regexp="^https://github\.com/dgcosenza/mysql-docker/\.github/workflows/daily\.yml@refs/heads/main$" \
+  --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
+  registry.gitlab.com/dgcosenza/containers/mysql:8.4
 ```
 
 ### Verify SPDX / CycloneDX SBOM attestations
@@ -272,7 +280,7 @@ docker buildx build --platform linux/amd64 --load \
 1. **Preflight & upstream check:** Runs public-content checks, **Hadolint**, and **Gitleaks**; queries Oracle's Debian 13 MySQL 8.4 LTS APT index (`repo.mysql.com`), `tianon/gosu`, `go.dev`, and Docker Hub for digest-pinned base images, emitting `upstream-changes.md`.
 2. **No-cache rebuild:** Rebuilds on `debian:trixie-slim` with `--no-cache` on schedule, running `apt-get upgrade` and compiling `gosu` from source with the latest patched Go release.
 3. **Smoke, Dive & vulnerability gates:** Runs [`tests/smoke.sh`](https://github.com/dgcosenza/mysql-docker/blob/main/tests/smoke.sh), enforces the **Dive** efficiency gate (`>= 95%`, `<= 5%` wasted), generates **Syft** SPDX + CycloneDX SBOMs, and gates publication on **0 fixable findings of any severity** in both **Trivy** and **Grype** (scanning the SPDX SBOM).
-4. **Dual-registry publish & supply-chain signing:** Publishes the identical digest to **GHCR** (`ghcr.io/dgcosenza/mysql`) and **Docker Hub** (`dgcosenza/mysql`) with tags `latest`, `8.4`, `<version>`, `<version>-<YYYYMMDD>`, and `sha-<short>`; signs and attests SPDX/CycloneDX SBOMs via **Cosign** keyless OIDC; emits **SLSA Build L3** provenance; and publishes a signed **GitHub Release** with checksums and SBOMs.
+4. **Multi-registry publish & supply-chain signing:** Publishes the identical digest to **GHCR** (`ghcr.io/dgcosenza/mysql`), **Docker Hub** (`dgcosenza/mysql`), and **GitLab Container Registry** (`registry.gitlab.com/dgcosenza/containers/mysql`) with tags `latest`, `8.4`, `<version>`, `<version>-<YYYYMMDD>`, and `sha-<short>`; signs and attests SPDX/CycloneDX SBOMs via **Cosign** keyless OIDC; emits **SLSA Build L3** provenance; and publishes a signed **GitHub Release** with checksums and SBOMs.
 5. **Automated documentation sync:** Commits updated `versions.json`, the README `Current Versions` block, and a dated `CHANGELOG.md` entry via `github-actions[bot]` (`[skip ci]`, validated by `public-check.sh`), then syncs the Docker Hub overview and short description.
 6. **Failure alerting:** Opens or updates a single GitHub issue labeled `ci-failure` on any `main` or scheduled failure, and auto-closes it on the next green run.
 
