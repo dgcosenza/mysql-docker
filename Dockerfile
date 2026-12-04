@@ -37,7 +37,7 @@ RUN set -eux; \
     go test ./...
 
 # ---- Stage 2: Runtime image ----
-FROM ${DEBIAN_BASE} AS runtime
+FROM ${DEBIAN_BASE} AS runtime-root
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -51,24 +51,6 @@ ARG IMAGE_CREATED
 ARG IMAGE_REVISION
 ARG IMAGE_SOURCE
 ARG DEBIAN_FRONTEND=noninteractive
-
-LABEL org.opencontainers.image.title="MySQL 8.4 LTS on Debian 13 (trixie)" \
-      org.opencontainers.image.description="Hardened MySQL 8.4 LTS Community Server container image on Debian 13 (trixie-slim) from the official MySQL APT repository, maintained by Daniel G. Cosenza from FNX Labs." \
-      org.opencontainers.image.version="${MYSQL_UPSTREAM_VERSION}" \
-      org.opencontainers.image.revision="${IMAGE_REVISION}" \
-      org.opencontainers.image.created="${IMAGE_CREATED}" \
-      org.opencontainers.image.url="https://hub.docker.com/r/dgcosenza/mysql" \
-      org.opencontainers.image.source="${IMAGE_SOURCE}" \
-      org.opencontainers.image.documentation="${IMAGE_SOURCE}#readme" \
-      org.opencontainers.image.vendor="Daniel G. Cosenza from FNX Labs" \
-      org.opencontainers.image.authors="Daniel G. Cosenza from FNX Labs" \
-      org.opencontainers.image.licenses="GPL-2.0-only AND MIT" \
-      org.opencontainers.image.base.name="debian:trixie-slim" \
-      io.github.dgcosenza.mysql.major="${MYSQL_MAJOR}" \
-      io.github.dgcosenza.mysql.version="${MYSQL_UPSTREAM_VERSION}" \
-      io.github.dgcosenza.mysql.deb_version="${MYSQL_DEB_VERSION}" \
-      io.github.dgcosenza.mysql.gosu="${GOSU_VERSION}" \
-      io.github.dgcosenza.mysql.go="${GO_VERSION}"
 
 COPY --from=gosu-builder --chmod=0755 /out/gosu /usr/local/bin/gosu
 
@@ -146,6 +128,24 @@ RUN set -eux; \
 COPY --chmod=0755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 COPY --chmod=0755 healthcheck.sh /usr/local/bin/healthcheck.sh
 
+# ---- Final stage: flattened rootfs (zero base-upgrade waste in Dive) ----
+FROM scratch AS runtime
+
+ARG MYSQL_MAJOR
+ARG MYSQL_DEB_VERSION
+ARG MYSQL_UPSTREAM_VERSION
+ARG GOSU_VERSION
+ARG GO_VERSION
+ARG MYSQL_GPG_FPR
+ARG IMAGE_CREATED
+ARG IMAGE_REVISION
+ARG IMAGE_SOURCE
+
+# hadolint ignore=DL3067
+COPY --from=runtime-root / /
+
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
 ENV LANG=C.UTF-8 \
     GOSU_VERSION="${GOSU_VERSION}" \
     MYSQL_MAJOR="${MYSQL_MAJOR}" \
@@ -162,3 +162,21 @@ CMD ["mysqld"]
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
     CMD ["healthcheck.sh"]
+
+LABEL org.opencontainers.image.title="MySQL 8.4 LTS on Debian 13 (trixie)" \
+      org.opencontainers.image.description="Hardened MySQL 8.4 LTS Community Server container image on Debian 13 (trixie-slim) from the official MySQL APT repository, maintained by Daniel G. Cosenza from FNX Labs." \
+      org.opencontainers.image.version="${MYSQL_UPSTREAM_VERSION}" \
+      org.opencontainers.image.revision="${IMAGE_REVISION}" \
+      org.opencontainers.image.created="${IMAGE_CREATED}" \
+      org.opencontainers.image.url="https://hub.docker.com/r/dgcosenza/mysql" \
+      org.opencontainers.image.source="${IMAGE_SOURCE}" \
+      org.opencontainers.image.documentation="${IMAGE_SOURCE}#readme" \
+      org.opencontainers.image.vendor="Daniel G. Cosenza from FNX Labs" \
+      org.opencontainers.image.authors="Daniel G. Cosenza from FNX Labs" \
+      org.opencontainers.image.licenses="GPL-2.0-only AND MIT" \
+      org.opencontainers.image.base.name="debian:trixie-slim" \
+      io.github.dgcosenza.mysql.major="${MYSQL_MAJOR}" \
+      io.github.dgcosenza.mysql.version="${MYSQL_UPSTREAM_VERSION}" \
+      io.github.dgcosenza.mysql.deb_version="${MYSQL_DEB_VERSION}" \
+      io.github.dgcosenza.mysql.gosu="${GOSU_VERSION}" \
+      io.github.dgcosenza.mysql.go="${GO_VERSION}"
