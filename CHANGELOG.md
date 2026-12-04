@@ -10,6 +10,22 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
 
 <!-- changelog:auto -->
 
+## [8.4.13] — 2026-12-04
+
+### Automated Daily Build
+- Verified components: MySQL Community Server (LTS) `8.4.13 (8.4.13.1-1debian13)`, Step-down Helper `gosu 1.20 (Go 1.27.4)`, Base OS `Debian 13.8 (trixie-slim)`.
+- Architectures verified: `linux/amd64` (native smoke tests + Dive efficiency gate).
+- Upstream changes:
+  - **MySQL 8.4:** `8.4.13` (`8.4.13.1-1debian13`) -> `8.4.13` (`8.4.13.1-1debian13`)
+  - **gosu:** `1.20` -> `1.20`
+  - **Go toolchain (gosu builder):** `1.27.4` -> `1.27.4`
+  - **Upstream version changed:** `no`
+  - Official Oracle MySQL 8.4.13 LTS Debian 13 package (`8.4.13.1-1debian13`). Release notes: https://dev.mysql.com/doc/relnotes/mysql/8.4/en/news-8-4-13.html
+- CVEs resolved since previous scan: `CVE-2026-107494`, `CVE-2026-124709`.
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/mysql@sha256:7ba6701caa22e9a4771c3c5293b749433cacae2271173473a7c165af623f1fee` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
+
+---
+
 ## [8.4.13] — 2026-12-03
 
 ### Automated Daily Build
