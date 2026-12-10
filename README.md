@@ -49,18 +49,18 @@ A hardened, rootless **MySQL 8.4 LTS Community Server** container image on **Deb
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64` |
 | Uncompressed size (per arch) | `amd64: 123.6 MB` |
-| Last verified build (UTC) | `2026-12-09` |
-| Published multi-arch digest | `dgcosenza/mysql@sha256:313a84d04e99419d770619076fa20a1b762bf50362797ef42d07fb0065d4c741` |
-| GHCR mirror | `ghcr.io/dgcosenza/mysql@sha256:313a84d04e99419d770619076fa20a1b762bf50362797ef42d07fb0065d4c741` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/mysql@sha256:313a84d04e99419d770619076fa20a1b762bf50362797ef42d07fb0065d4c741` |
+| Last verified build (UTC) | `2026-12-10` |
+| Published multi-arch digest | `dgcosenza/mysql@sha256:73fb8f35d41ffa6e260b2c7f29b21f321fa5976c49d6b9f47aa511eb1419f32b` |
+| GHCR mirror | `ghcr.io/dgcosenza/mysql@sha256:73fb8f35d41ffa6e260b2c7f29b21f321fa5976c49d6b9f47aa511eb1419f32b` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/mysql@sha256:73fb8f35d41ffa6e260b2c7f29b21f321fa5976c49d6b9f47aa511eb1419f32b` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (12 upstream-unfixed) |
 
 **Recent upstream changes:**
 - **MySQL 8.4:** `8.4.13` (`8.4.13.1-1debian13`) -> `8.4.13` (`8.4.13.1-1debian13`)
 - **gosu:** `1.20` -> `1.20`
-- **Go toolchain (gosu builder):** `1.27.4` -> `1.27.5`
-- **Upstream version changed:** `yes`
+- **Go toolchain (gosu builder):** `1.27.5` -> `1.27.5`
+- **Upstream version changed:** `no`
 - Official Oracle MySQL 8.4.13 LTS Debian 13 package (`8.4.13.1-1debian13`). Release notes: https://dev.mysql.com/doc/relnotes/mysql/8.4/en/news-8-4-13.html
 <!-- versions:end -->
 
