@@ -49,10 +49,10 @@ A hardened, rootless **MySQL 8.4 LTS Community Server** container image on **Deb
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64` |
 | Uncompressed size (per arch) | `amd64: 123.6 MB` |
-| Last verified build (UTC) | `2026-12-10` |
-| Published multi-arch digest | `dgcosenza/mysql@sha256:73fb8f35d41ffa6e260b2c7f29b21f321fa5976c49d6b9f47aa511eb1419f32b` |
-| GHCR mirror | `ghcr.io/dgcosenza/mysql@sha256:73fb8f35d41ffa6e260b2c7f29b21f321fa5976c49d6b9f47aa511eb1419f32b` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/mysql@sha256:73fb8f35d41ffa6e260b2c7f29b21f321fa5976c49d6b9f47aa511eb1419f32b` |
+| Last verified build (UTC) | `2026-12-11` |
+| Published multi-arch digest | `dgcosenza/mysql@sha256:6136663c2d5fc7f338ac80bc3145db03a3787ddfc62dd982f74a76b168248650` |
+| GHCR mirror | `ghcr.io/dgcosenza/mysql@sha256:6136663c2d5fc7f338ac80bc3145db03a3787ddfc62dd982f74a76b168248650` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/mysql@sha256:6136663c2d5fc7f338ac80bc3145db03a3787ddfc62dd982f74a76b168248650` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (12 upstream-unfixed) |
 
