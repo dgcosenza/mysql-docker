@@ -50,9 +50,9 @@ A hardened, rootless **MySQL 8.4 LTS Community Server** container image on **Deb
 | Architectures | `linux/amd64` |
 | Uncompressed size (per arch) | `amd64: 123.6 MB` |
 | Last verified build (UTC) | `2026-12-13` |
-| Published multi-arch digest | `dgcosenza/mysql@sha256:c3bd67fb8bb5f93a982011f4410816856bf2bd09f127feaded1e76a2be60ec9a` |
-| GHCR mirror | `ghcr.io/dgcosenza/mysql@sha256:c3bd67fb8bb5f93a982011f4410816856bf2bd09f127feaded1e76a2be60ec9a` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/mysql@sha256:c3bd67fb8bb5f93a982011f4410816856bf2bd09f127feaded1e76a2be60ec9a` |
+| Published multi-arch digest | `dgcosenza/mysql@sha256:294bc84d7690af94a6e4c1cc731c5369852e72aed9836642cead2f986dbbcfd6` |
+| GHCR mirror | `ghcr.io/dgcosenza/mysql@sha256:294bc84d7690af94a6e4c1cc731c5369852e72aed9836642cead2f986dbbcfd6` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/mysql@sha256:294bc84d7690af94a6e4c1cc731c5369852e72aed9836642cead2f986dbbcfd6` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (12 upstream-unfixed) |
 
