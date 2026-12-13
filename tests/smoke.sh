@@ -83,7 +83,7 @@ fi
 
 echo "Verifying user connection, initdb.d script, and CRUD operations..."
 docker exec -e MYSQL_PWD="${USER_PASSWORD}" "${CONTAINER_NAME}" \
-    /usr/bin/mysql -u"${USER}" "${DATABASE}" -Nse "SELECT note FROM init_marker WHERE id=1;" | grep -qx "initialized"
+    /usr/bin/mysql -u"${USER}" "${DATABASE}" -Nse "SELECT note FROM init_marker WHERE id=1;" | grep -x "initialized" >/dev/null
 echo "OK: User connection and /docker-entrypoint-initdb.d verified"
 
 docker exec -e MYSQL_PWD="${ROOT_PASSWORD}" "${CONTAINER_NAME}" /usr/bin/mysql -uroot -e "
@@ -92,12 +92,12 @@ docker exec -e MYSQL_PWD="${ROOT_PASSWORD}" "${CONTAINER_NAME}" /usr/bin/mysql -
     CREATE TABLE items (id INT PRIMARY KEY, val VARCHAR(64));
     INSERT INTO items VALUES (1, 'ok');
     SELECT val FROM items WHERE id=1;
-" | grep -qx "ok"
+" | grep -x "ok" >/dev/null
 echo "OK: Database and table CRUD verified"
 
 echo "Verifying mysqldump..."
 DUMP_OUT="$(docker exec -e MYSQL_PWD="${ROOT_PASSWORD}" "${CONTAINER_NAME}" /usr/bin/mysqldump -uroot --single-transaction smoke_test)"
-printf '%s\n' "${DUMP_OUT}" | grep -q "CREATE TABLE"
+grep -q "CREATE TABLE" <<< "${DUMP_OUT}"
 echo "OK: mysqldump verified"
 
 echo "Verifying datadir ownership..."

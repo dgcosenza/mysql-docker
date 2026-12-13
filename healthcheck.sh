@@ -49,7 +49,7 @@ else
     # Without credentials in env (e.g. MYSQL_RANDOM_ROOT_PASSWORD), verify mysqld
     # accepts MySQL protocol handshakes on the Unix socket.
     OUT="$(mysqladmin --protocol=socket --socket="${SOCKET}" ping 2>&1 || true)"
-    if printf '%s' "${OUT}" | grep -qiE 'mysqld is alive|Access denied'; then
+    if printf '%s' "${OUT}" | grep -iE 'mysqld is alive|Access denied' >/dev/null; then
         exit 0
     fi
     echo "MySQL healthcheck failed: ${OUT}" >&2

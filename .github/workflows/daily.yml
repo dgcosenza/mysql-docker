@@ -345,6 +345,34 @@ jobs:
             IMAGE_REVISION=${{ github.sha }}
             IMAGE_SOURCE=https://github.com/${{ github.repository }}
 
+      - name: Verify pushed GHCR digest matches scanned image (amd64)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          ARCH: amd64
+          DIGEST: ${{ steps.push_digest.outputs.digest }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          IMG="${IMAGE_NAME}:ci-candidate-${ARCH}"
+          SCANNED_ID="$(docker image inspect --format='{{.Id}}' "$IMG")"
+          SCANNED_LAYERS="$(docker image inspect --format='{{json .RootFS.Layers}}' "$IMG" | jq -c '.')"
+          MANIFEST="$(docker buildx imagetools inspect --raw "ghcr.io/${IMAGE_NAME}@${DIGEST}")"
+          PUSHED_CONFIG="$(printf '%s' "$MANIFEST" | jq -r '.config.digest // empty')"
+          test -n "$PUSHED_CONFIG"
+          GHCR_BEARER="$(curl -fsSL -u "${GHCR_USER}:${GHCR_TOKEN}" "https://ghcr.io/token?service=ghcr.io&scope=repository:${IMAGE_NAME}:pull" | jq -r '.token')"
+          PUSHED_LAYERS="$(curl -fsSL -H "Authorization: Bearer ${GHCR_BEARER}" "https://ghcr.io/v2/${IMAGE_NAME}/blobs/${PUSHED_CONFIG}" | jq -c '.rootfs.diff_ids')"
+          echo "Scanned local image ID: ${SCANNED_ID}"
+          echo "Pushed config digest:   ${PUSHED_CONFIG}"
+          echo "Scanned RootFS diffIDs: ${SCANNED_LAYERS}"
+          echo "Pushed  RootFS diffIDs: ${PUSHED_LAYERS}"
+          if [ -z "$SCANNED_LAYERS" ] || [ "$SCANNED_LAYERS" = "null" ] || [ "$SCANNED_LAYERS" != "$PUSHED_LAYERS" ]; then
+            echo "ERROR: Pushed GHCR rootfs layers differ from the scanned local image!" >&2
+            exit 1
+          fi
+          echo "==> Cryptographic parity verified: pushed GHCR manifest ${DIGEST} matches scanned RootFS diff_ids."
+
       - name: Record amd64 metadata
         shell: bash
         env:
@@ -443,7 +471,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Tag on GHCR and mirror identical digest to Docker Hub
+      - name: Stage by commit tag on GHCR and Docker Hub (pre-signing)
         id: index
         shell: bash
         env:
@@ -458,18 +486,14 @@ jobs:
 
           SHA_TAG="sha-${GITHUB_SHA::7}"
           DATE_TAG="${VER}-${BDATE}"
+          PROMOTE_TAGS="latest,${MAJOR},${VER},${DATE_TAG}"
 
-          for tag in "latest" "${MAJOR}" "${VER}" "${DATE_TAG}" "${SHA_TAG}"; do
-            crane tag "ghcr.io/${IMAGE_NAME}@${DIG_AMD64}" "${tag}"
-          done
+          crane tag "ghcr.io/${IMAGE_NAME}@${DIG_AMD64}" "${SHA_TAG}"
 
           if [ "$HUB_ENABLED" = "true" ]; then
-            crane copy "ghcr.io/${IMAGE_NAME}@${DIG_AMD64}" "index.docker.io/${IMAGE_NAME}:latest"
-            for tag in "${MAJOR}" "${VER}" "${DATE_TAG}" "${SHA_TAG}"; do
-              crane tag "index.docker.io/${IMAGE_NAME}@${DIG_AMD64}" "${tag}"
-            done
-            HUB_DIGEST="$(crane digest "index.docker.io/${IMAGE_NAME}:latest")"
-            echo "Docker Hub digest: ${HUB_DIGEST}"
+            crane copy "ghcr.io/${IMAGE_NAME}@${DIG_AMD64}" "index.docker.io/${IMAGE_NAME}:${SHA_TAG}"
+            HUB_DIGEST="$(crane digest "index.docker.io/${IMAGE_NAME}:${SHA_TAG}")"
+            echo "Docker Hub staged digest: ${HUB_DIGEST}"
             test "${HUB_DIGEST}" = "${DIG_AMD64}"
           fi
 
@@ -477,6 +501,7 @@ jobs:
             echo "index_digest=${DIG_AMD64}"
             echo "date_tag=${DATE_TAG}"
             echo "sha_tag=${SHA_TAG}"
+            echo "promote_tags=${PROMOTE_TAGS}"
           } >> "$GITHUB_OUTPUT"
 
       - name: Keyless Cosign sign and SBOM attest (GHCR + Docker Hub)
@@ -486,15 +511,24 @@ jobs:
           HUB_ENABLED: ${{ steps.hub_auth.outputs.enabled }}
         run: |
           set -euo pipefail
+          cosign_retry() {
+            local _a
+            for _a in 1 2 3; do
+              "$@" && return 0
+              echo "cosign attempt ${_a} failed; retrying in 5s..." >&2
+              sleep 5
+            done
+            return 1
+          }
           REGISTRIES=("ghcr.io/${IMAGE_NAME}")
           if [ "$HUB_ENABLED" = "true" ]; then
             REGISTRIES+=("index.docker.io/${IMAGE_NAME}")
           fi
 
           for reg in "${REGISTRIES[@]}"; do
-            cosign sign --yes "${reg}@${INDEX_DIGEST}"
-            cosign attest --yes --predicate .ci-in/arch-artifacts-amd64/sbom-amd64.spdx.json --type spdxjson "${reg}@${INDEX_DIGEST}"
-            cosign attest --yes --predicate .ci-in/arch-artifacts-amd64/sbom-amd64.cdx.json --type cyclonedx "${reg}@${INDEX_DIGEST}"
+            cosign_retry cosign sign --yes "${reg}@${INDEX_DIGEST}"
+            cosign_retry cosign attest --yes --predicate .ci-in/arch-artifacts-amd64/sbom-amd64.spdx.json --type spdxjson "${reg}@${INDEX_DIGEST}"
+            cosign_retry cosign attest --yes --predicate .ci-in/arch-artifacts-amd64/sbom-amd64.cdx.json --type cyclonedx "${reg}@${INDEX_DIGEST}"
           done
 
       - name: Attest SLSA Build L3 provenance (GHCR)
@@ -511,6 +545,51 @@ jobs:
           subject-name: index.docker.io/${{ env.IMAGE_NAME }}
           subject-digest: ${{ steps.index.outputs.index_digest }}
           push-to-registry: true
+
+      - name: Verify Cosign OIDC signatures and promote public tags (GHCR + Docker Hub)
+        shell: bash
+        env:
+          PROMOTE_TAGS: ${{ steps.index.outputs.promote_tags }}
+          INDEX_DIGEST: ${{ steps.index.outputs.index_digest }}
+          HUB_ENABLED: ${{ steps.hub_auth.outputs.enabled }}
+        run: |
+          set -euo pipefail
+          cosign_retry() {
+            local _a
+            for _a in 1 2 3; do
+              "$@" && return 0
+              echo "cosign attempt ${_a} failed; retrying in 5s..." >&2
+              sleep 5
+            done
+            return 1
+          }
+          CERT_RE="^https://github\.com/${GITHUB_REPOSITORY}/\.github/workflows/daily\.yml@refs/heads/main$"
+          OIDC_ISSUER="https://token.actions.githubusercontent.com"
+
+          cosign_retry cosign verify \
+            --certificate-identity-regexp="${CERT_RE}" \
+            --certificate-oidc-issuer="${OIDC_ISSUER}" \
+            "ghcr.io/${IMAGE_NAME}@${INDEX_DIGEST}" >/dev/null
+          if [ "$HUB_ENABLED" = "true" ]; then
+            cosign_retry cosign verify \
+              --certificate-identity-regexp="${CERT_RE}" \
+              --certificate-oidc-issuer="${OIDC_ISSUER}" \
+              "index.docker.io/${IMAGE_NAME}@${INDEX_DIGEST}" >/dev/null
+          fi
+
+          IFS=',' read -r -a TAG_LIST <<< "${PROMOTE_TAGS}"
+          for tag in "${TAG_LIST[@]}"; do
+            [ -n "$tag" ] && crane tag "ghcr.io/${IMAGE_NAME}@${INDEX_DIGEST}" "${tag}"
+          done
+          test "$(crane digest "ghcr.io/${IMAGE_NAME}:latest")" = "${INDEX_DIGEST}"
+
+          if [ "$HUB_ENABLED" = "true" ]; then
+            for tag in "${TAG_LIST[@]}"; do
+              [ -n "$tag" ] && crane tag "index.docker.io/${IMAGE_NAME}@${INDEX_DIGEST}" "${tag}"
+            done
+            test "$(crane digest "index.docker.io/${IMAGE_NAME}:latest")" = "${INDEX_DIGEST}"
+          fi
+          echo "==> Promoted verified tags (${PROMOTE_TAGS}) on GHCR and Docker Hub."
 
       - name: Mirror identical signed digests to GitLab Container Registry
         shell: bash
@@ -533,6 +612,8 @@ jobs:
           DEB_VER: ${{ needs.resolve.outputs.mysql_deb_version }}
           INDEX_DIGEST: ${{ steps.index.outputs.index_digest }}
           HUB_ENABLED: ${{ steps.hub_auth.outputs.enabled }}
+          RESOLVED_GOSU_VERSION: ${{ needs.resolve.outputs.gosu_version }}
+          RESOLVED_GO_VERSION: ${{ needs.resolve.outputs.go_version }}
         run: |
           set -euo pipefail
           mkdir -p .rel
@@ -561,7 +642,7 @@ jobs:
 
           ### Verified Components
           - **MySQL 8.4 LTS:** \`${VER}\` (\`${DEB_VER}\`)
-          - **gosu:** \`${{ needs.resolve.outputs.gosu_version }}\` (Go \`${{ needs.resolve.outputs.go_version }}\`)
+          - **gosu:** \`${RESOLVED_GOSU_VERSION}\` (Go \`${RESOLVED_GO_VERSION}\`)
           - **Base OS:** Debian \`${DEBIAN_VER}\` (\`trixie-slim\`)
           - **Architecture:** \`linux/amd64\` (${AMD64_MB} MB — Oracle's official Debian 13 MySQL 8.4 APT repository ships \`amd64\` only)
           - **Security gate:** 0 fixable findings of any severity (Trivy + Grype on SPDX SBOM), Dive efficiency >= 95%
@@ -613,6 +694,14 @@ jobs:
         env:
           INDEX_DIGEST: ${{ steps.index.outputs.index_digest }}
           HUB_ENABLED: ${{ steps.hub_auth.outputs.enabled }}
+          RESOLVED_MYSQL_MAJOR: ${{ needs.resolve.outputs.mysql_major }}
+          RESOLVED_MYSQL_VERSION: ${{ needs.resolve.outputs.mysql_version }}
+          RESOLVED_MYSQL_DEB_VERSION: ${{ needs.resolve.outputs.mysql_deb_version }}
+          RESOLVED_GOSU_VERSION: ${{ needs.resolve.outputs.gosu_version }}
+          RESOLVED_GO_VERSION: ${{ needs.resolve.outputs.go_version }}
+          RESOLVED_BASE_DIGEST: ${{ needs.resolve.outputs.base_digest }}
+          RESOLVED_BUILD_DATE_ISO: ${{ needs.resolve.outputs.build_date_iso }}
+          RESOLVED_CREATED: ${{ needs.resolve.outputs.created }}
         run: |
           set -euo pipefail
           DEBIAN_VER="$(jq -r '.debian_version' .ci-in/arch-artifacts-amd64/arch-meta-amd64.json)"
@@ -628,15 +717,15 @@ jobs:
             --arg image "${IMAGE_NAME}" \
             --arg upstream_name "MySQL Community Server 8.4 LTS" \
             --arg upstream_license "GPL-2.0-only" \
-            --arg mysql_major "${{ needs.resolve.outputs.mysql_major }}" \
-            --arg mysql_ver "${{ needs.resolve.outputs.mysql_version }}" \
-            --arg mysql_deb "${{ needs.resolve.outputs.mysql_deb_version }}" \
-            --arg gosu_ver "${{ needs.resolve.outputs.gosu_version }}" \
-            --arg go_ver "${{ needs.resolve.outputs.go_version }}" \
+            --arg mysql_major "${RESOLVED_MYSQL_MAJOR}" \
+            --arg mysql_ver "${RESOLVED_MYSQL_VERSION}" \
+            --arg mysql_deb "${RESOLVED_MYSQL_DEB_VERSION}" \
+            --arg gosu_ver "${RESOLVED_GOSU_VERSION}" \
+            --arg go_ver "${RESOLVED_GO_VERSION}" \
             --arg debian_version "${DEBIAN_VER}" \
-            --arg base_digest "${{ needs.resolve.outputs.base_digest }}" \
-            --arg build_date "${{ needs.resolve.outputs.build_date_iso }}" \
-            --arg built_at_utc "${{ needs.resolve.outputs.created }}" \
+            --arg base_digest "${RESOLVED_BASE_DIGEST}" \
+            --arg build_date "${RESOLVED_BUILD_DATE_ISO}" \
+            --arg built_at_utc "${RESOLVED_CREATED}" \
             --arg image_digest "${HUB_REF}" \
             --arg ghcr_digest "${GHCR_REF}" \
             --arg amd64_mb "${AMD64_MB}" \
