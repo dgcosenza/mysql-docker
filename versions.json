@@ -25,12 +25,12 @@
     "Base OS": "Debian 13.8 (trixie-slim)"
   },
   "base_image": "debian:trixie-slim",
-  "base_digest": "sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747",
+  "base_digest": "sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979",
   "debian_version": "13.8",
-  "build_date": "2026-12-20",
-  "built_at_utc": "2026-12-20T10:27:35Z",
-  "image_digest": "dgcosenza/mysql@sha256:fb86337af6d9fe1db070c086b3ab7f5175acc58967328cc1e81b91f70f94422f",
-  "ghcr_digest": "ghcr.io/dgcosenza/mysql@sha256:fb86337af6d9fe1db070c086b3ab7f5175acc58967328cc1e81b91f70f94422f",
+  "build_date": "2026-12-21",
+  "built_at_utc": "2026-12-21T12:23:38Z",
+  "image_digest": "dgcosenza/mysql@sha256:f8b31ee1a904843ed17dba5a7ae275a3a91c3a8f1a2bf369430c65bf8128e919",
+  "ghcr_digest": "ghcr.io/dgcosenza/mysql@sha256:f8b31ee1a904843ed17dba5a7ae275a3a91c3a8f1a2bf369430c65bf8128e919",
   "fixable_critical_high": 0,
   "unfixed_cves": [
     "CVE-2025-69720",
