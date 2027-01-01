@@ -1,4 +1,4 @@
-# MySQL 8.4 LTS on Debian 13 (trixie) — Hardened Container Image
+# MySQL 8.4 LTS on Debian 13 (trixie) - Hardened Container Image
 
 [![Daily CI](https://github.com/dgcosenza/mysql-docker/actions/workflows/daily.yml/badge.svg)](https://github.com/dgcosenza/mysql-docker/actions/workflows/daily.yml)
 [![OpenSSF Scorecard Workflow](https://github.com/dgcosenza/mysql-docker/actions/workflows/scorecard.yml/badge.svg)](https://github.com/dgcosenza/mysql-docker/actions/workflows/scorecard.yml)
@@ -30,6 +30,8 @@
 [![GitHub Issues](https://img.shields.io/github/issues/dgcosenza/mysql-docker?logo=github)](https://github.com/dgcosenza/mysql-docker/issues)
 [![FNX Labs Catalog](https://img.shields.io/badge/catalog-FNX%20Labs-0b1020?logo=githubpages&logoColor=white)](https://dgcosenza.github.io/)
 [![Retention Policy](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fretention.json)](https://dgcosenza.github.io/#retention-policy)
+
+> **What it is for (Databases & Caches):** Relational SQL database server (MySQL Community 8.4 LTS) with drop-in compatibility for official MySQL environment variables, initialization scripts, and backups.
 
 A hardened, rootless **MySQL 8.4 LTS Community Server** container image on **Debian 13 (`trixie-slim`)**, installing server and client packages from Oracle's official GPG-verified Debian 13 APT repository and compiling `gosu` from source with the latest patched Go toolchain, maintained by **Daniel G. Cosenza from FNX Labs**.
 
@@ -79,7 +81,7 @@ Identical OCI digests are published to **Docker Hub** (`dgcosenza/mysql`), **GHC
 | `8.4.x` (e.g. `8.4.13`) | Moving | Latest verified Debian 13 security rebuild of that MySQL patch release. |
 | `8.4`, `latest` | Moving | Latest verified daily MySQL 8.4 LTS build. |
 
-**Retention policy:** Floating/series tags (`latest`, version series) and GitHub Releases are kept indefinitely; current + 2 prior upstream versions are protected; daily `*-YYYYMMDD` snapshots are retained for **30 days** (min 14) and `sha-*` tags for **14 days** (min 7), pruned weekly on Sundays — see the [FNX Labs Retention & Cleanup Policy](https://dgcosenza.github.io/#retention-policy).
+**Retention policy:** Floating/series tags (`latest`, version series) and GitHub Releases are kept indefinitely; current + 2 prior upstream versions are protected; daily `*-YYYYMMDD` snapshots are retained for **30 days** (min 14) and `sha-*` tags for **14 days** (min 7), pruned weekly on Sundays - see the [FNX Labs Retention & Cleanup Policy](https://dgcosenza.github.io/#retention-policy).
 
 **Production pinning:** Pin by immutable registry digest rather than an unpinned moving tag:
 
@@ -303,8 +305,8 @@ docker buildx build --platform linux/amd64 --load \
 
 This repository follows a clear packaging-vs-upstream license split:
 
-- **Container packaging, healthcheck script, CI workflows, and documentation (`packaging: MIT`):** Licensed under the [MIT License](https://github.com/dgcosenza/mysql-docker/blob/main/LICENSE) — copyright **Daniel G. Cosenza from FNX Labs**.
-- **Bundled upstream software — MySQL Community Server 8.4 LTS (`upstream: GPL-2.0-only`):** Copyright Oracle and/or its affiliates — licensed under the [GNU General Public License v2.0](https://github.com/mysql/mysql-server/blob/trunk/LICENSE).
+- **Container packaging, healthcheck script, CI workflows, and documentation (`packaging: MIT`):** Licensed under the [MIT License](https://github.com/dgcosenza/mysql-docker/blob/main/LICENSE) - copyright **Daniel G. Cosenza from FNX Labs**.
+- **Bundled upstream software - MySQL Community Server 8.4 LTS (`upstream: GPL-2.0-only`):** Copyright Oracle and/or its affiliates - licensed under the [GNU General Public License v2.0](https://github.com/mysql/mysql-server/blob/trunk/LICENSE).
 
 Full third-party notices are maintained in [`THIRD-PARTY-NOTICES.md`](https://github.com/dgcosenza/mysql-docker/blob/main/THIRD-PARTY-NOTICES.md). Release history is maintained in [`CHANGELOG.md`](https://github.com/dgcosenza/mysql-docker/blob/main/CHANGELOG.md).
 
