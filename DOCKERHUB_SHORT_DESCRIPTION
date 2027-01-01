@@ -1,1 +1,1 @@
-Hardened MySQL 8.4 LTS on Debian 13 (trixie) with daily CVE-gated builds and drop-in parity.
+MySQL 8.4 LTS relational SQL database with drop-in official parity. Hardened Debian 13, 0 CVEs.
